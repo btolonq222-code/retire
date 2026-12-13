@@ -5,6 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Die with Zero 退休試算</title>
 <meta name="claude:search" content="Die with Zero 退休金試算工具：填入退休後每月花費、現在年齡、幾歲退休與打算活到幾歲，算出退休那天要存到多少錢、每月要存多少，讓錢在最後一年剛好花完或留下預備金。支援退休後分階段花費、醫療通膨、一次性大筆收支、勞保年金與勞退月領估算、存款逐年增加。另有報酬順序風險壓力測試、蒙地卡羅隨機模擬成功機率、不同退休年齡比較、多組情境比較、逐年明細與 CSV 匯出、分享連結。也可稱為 FIRE 計算機、財務自由試算、4% 法則提領試算。">
+<meta name="description" content="算出退休那天要存到多少、每月要存多少，到最後一年剛好花完。含股災壓力測試、隨機模擬、勞保勞退、年金保險、夫妻與以房養老。">
+<meta name="theme-color" content="#0a5cff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Die with Zero 退休試算">
+<meta property="og:title" content="Die with Zero 退休試算">
+<meta property="og:description" content="退休那天要存到多少、每月要存多少，到最後一年剛好花完。免費、不用註冊，資料只存在你自己的瀏覽器。">
+<meta property="og:url" content="https://btolonq222-code.github.io/retire/">
+<meta property="og:image" content="https://btolonq222-code.github.io/retire/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a5cff'/%3E%3Cpath d='M12 32H28' stroke='%2300a05a' stroke-width='6'/%3E%3Cpath d='M28 32H52' stroke='%23ffb400' stroke-width='6'/%3E%3Cg fill='%23fff' stroke='%230e1116' stroke-width='2.5'%3E%3Ccircle cx='12' cy='32' r='6'/%3E%3Ccircle cx='28' cy='32' r='6'/%3E%3Ccircle cx='52' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>try{const t=localStorage.getItem('dwz-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;600;800&display=swap" rel="stylesheet">
@@ -35,12 +50,58 @@ pre,.scroll{overflow-x:auto}
 .metro svg{position:absolute;inset:0;width:100%;height:100%}
 .metro text{font:600 14px Figtree,"Noto Sans TC",sans-serif;fill:#fff}
 .metro .sm{font-weight:400;font-size:12px;opacity:.85}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.thm{flex:none;min-height:40px;padding:0 14px;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;font-size:14px;font-weight:600}
+.thm:hover{background:rgba(255,255,255,.14)}
+.tabs{display:inline-flex;margin-top:18px;padding:4px;border-radius:999px;background:rgba(0,0,0,.18)}
+.tabs button{min-height:40px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:#fff;font-weight:600;font-size:15px}
+.tabs button[aria-pressed=true]{background:#fff;color:#0a5cff}
+body.quick .full{display:none!important}
+body:not(.quick) .qk{display:none!important}
 </style>
 <header class="band hd"><div class="wrap">
-<h1>Die with Zero 退休試算</h1>
+<div class="top"><h1>Die with Zero 退休試算</h1><button class="thm" id="thm" type="button" aria-label="切換深色或淺色">配色：自動</button></div>
 <p>算出退休那天要存到多少，之後每月照常花，到最後一年剛好花完。再看看退休頭兩年碰上股災、或報酬隨機上下跳動時，同一筆錢還撐不撐得住。</p>
-<div class="metro"><svg id="metro" role="img" aria-label="人生路線：現在、退休、最後一年"></svg></div>
+<div class="tabs" role="group" aria-label="試算模式"><button type="button" id="mQ" aria-pressed="false">快速試算</button><button type="button" id="mF" aria-pressed="true">完整設定</button></div>
+<div class="metro full"><svg id="metro" role="img" aria-label="人生路線：現在、退休、最後一年"></svg></div>
 </div></header>
+
+<style>
+.qg{display:grid;gap:clamp(20px,3vw,40px);grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:900px){.qg{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+.qk h2{font-size:24px;margin:0 0 6px}
+.qk .fs{grid-template-columns:minmax(0,1fr)}
+.qk .f label{font-size:16px;color:var(--ink);font-weight:600}
+.qk .iw{height:52px}.qk .iw input{font-size:20px}
+.qr{border:3px solid var(--ink);border-radius:8px;padding:clamp(18px,2.4vw,28px)}
+.qa{margin:16px 0 0;padding:12px 14px;background:var(--soft);border-radius:6px;font-size:14px;color:var(--mute)}
+</style>
+<section class="band qk" id="qk"><div class="wrap qg">
+  <div>
+    <h2>回答 4 題，馬上知道要存多少</h2>
+    <p class="hint">其他條件先用常見的假設。想算得更細，例如勞保、年金險、房子、夫妻，再到「完整設定」。</p>
+    <div class="fs">
+      <div class="f"><label for="qa0">你現在幾歲</label><div class="iw"><input id="qa0" inputmode="numeric"><span class="u">歲</span></div></div>
+      <div class="f"><label for="qR">打算幾歲退休</label><div class="iw"><input id="qR" inputmode="numeric"><span class="u">歲</span></div></div>
+      <div class="f"><label for="qm">退休後每月花多少（今天的物價）</label><div class="iw"><input id="qm" inputmode="numeric"><span class="u">元</span></div><p class="eg">吃住、交通、保險、旅遊都算進去</p></div>
+      <div class="f"><label for="qv">現在有多少存款和投資</label><div class="iw"><input id="qv" inputmode="numeric"><span class="u">元</span></div></div>
+    </div>
+    <p class="qa" id="qAs"></p>
+  </div>
+  <div class="qr">
+    <p class="k" id="qLead"></p>
+    <p class="big num" id="qBig">&nbsp;</p>
+    <p class="sub" id="qSub">&nbsp;</p>
+    <dl class="figs">
+      <div><dt>從現在起每月要存</dt><dd class="num" id="qP"></dd></div>
+      <div><dt>第一年提領率</dt><dd class="num" id="qW"></dd></div>
+      <div><dt>退休頭兩年遇到股災</dt><dd class="num" id="qE"></dd></div>
+      <div><dt>現有資產放到退休會變成</dt><dd class="num" id="qF"></dd></div>
+    </dl>
+    <p class="note" id="qNote"></p>
+    <div class="acts"><button class="btn" id="qGo" type="button">用這組數字開始完整設定</button></div>
+  </div>
+</div></section>
 
 <style>
 .grid{display:grid;gap:clamp(24px,3vw,44px);grid-template-columns:minmax(0,1fr)}
@@ -68,7 +129,7 @@ pre,.scroll{overflow-x:auto}
 .msg{font-size:14px;color:var(--mute)}
 .url{width:100%;margin-top:8px;height:40px;border:1px solid var(--rule);border-radius:6px;background:var(--field);padding:0 10px;font-size:13px}
 </style>
-<main class="band"><div class="wrap grid">
+<main class="band full"><div class="wrap grid">
 <section class="res" id="res">
   <p class="k" id="rLead"></p>
   <p class="big num" id="rBig">&nbsp;</p>
@@ -131,6 +192,17 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--blue)}
 .chk input{width:20px;height:20px;accent-color:var(--blue)}
 .pen{margin:14px 0 0;padding:12px 14px;background:var(--soft);border-radius:6px;font-size:15px}
 .pen span{display:block}.pen span+span{margin-top:4px}
+.advh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:6px}
+details.adv{padding-bottom:12px;margin-bottom:12px}
+details.adv>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:48px;border-radius:6px}
+details.adv>summary::-webkit-details-marker{display:none}
+details.adv>summary h2{margin:0;font-size:20px}
+details.adv>summary::after{content:"";margin-left:auto;margin-right:6px;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-3px);transition:transform .15s}
+details.adv[open]>summary::after{transform:rotate(-135deg)}
+details.adv[open]>summary{margin-bottom:10px}
+details.adv>summary:hover h2{color:var(--blue)}
+.tag{font-size:13px;font-weight:600;color:var(--mute);background:var(--soft);padding:3px 10px;border-radius:999px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tag.on{color:var(--blue);background:color-mix(in srgb,var(--blue) 13%,transparent)}
 @media(max-width:460px){.row{grid-template-columns:minmax(0,1fr) auto auto 34px}.evr{grid-template-columns:4em minmax(0,1fr) auto 34px}.exr{grid-template-columns:4em 4em minmax(0,1fr) 34px}.row .nm,.evr .nm,.exr .nm{grid-column:1/-1;margin-top:8px}.evh,.exh{display:none}.fs{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="ins">
@@ -149,40 +221,6 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--blue)}
     <div class="tot"><span>合計每月</span><span class="num" id="tot"></span></div>
   </div>
   <div class="blk">
-    <h2>花費會隨年紀改變</h2>
-    <p class="hint">剛退休最有體力，旅遊花最多；年紀越大，一般花費通常越少，醫療反而越多。100% 就是不改變。</p>
-    <div class="fs">
-      <div class="f"><label for="p2a">第二階段從幾歲開始</label><div class="iw"><input id="p2a" inputmode="numeric"><span class="u">歲</span></div></div>
-      <div class="f"><label for="p2">第二階段一般花費</label><div class="iw"><input id="p2" inputmode="decimal"><span class="u">%</span></div><p class="eg">80 就是打八折</p></div>
-      <div class="f"><label for="p3a">第三階段從幾歲開始</label><div class="iw"><input id="p3a" inputmode="numeric"><span class="u">歲</span></div></div>
-      <div class="f"><label for="p3">第三階段一般花費</label><div class="iw"><input id="p3" inputmode="decimal"><span class="u">%</span></div></div>
-      <div class="f"><label for="mi">醫療費用通膨率</label><div class="iw"><input id="mi" inputmode="decimal"><span class="u">% / 年</span></div><p class="eg">只套用在標成「醫療」的項目</p></div>
-    </div>
-  </div>
-  <div class="blk">
-    <h2>人生體驗清單</h2>
-    <p class="hint">《Die with Zero》的「時間桶」：有些事只適合在某段年紀做，例如體力好的時候去遠方旅行。列出想做的事、從幾歲做到幾歲、每年大約花多少（今天的物價），會加在那幾年的年初。</p>
-    <div class="exh" aria-hidden="true"><span>體驗</span><span>從幾歲</span><span>到幾歲</span><span>每年花費</span><span></span></div>
-    <div id="exs"></div>
-    <button class="add" id="exAdd" type="button">＋ 新增體驗</button>
-    <div id="bucket"></div>
-  </div>
-  <div class="blk">
-    <h2>一次性大筆收支</h2>
-    <p class="hint">例如子女學費、換車、賣房、繼承。用今天的物價填，會自動加上通膨，發生在那一歲的年初。退休前的收支進出銀行存款。</p>
-    <div class="evh" aria-hidden="true"><span>名稱</span><span>幾歲</span><span>金額</span><span></span><span></span></div>
-    <div id="evs"></div>
-    <button class="add" id="evAdd" type="button">＋ 新增收支</button>
-  </div>
-  <div class="blk">
-    <h2>趁早給子女</h2>
-    <p class="hint">書裡的建議：與其最後才留遺產，不如在子女 26 到 35 歲、最需要錢的時候給。填你幾歲給、對方現在幾歲和金額（今天的物價），會當成那一歲年初的支出。金額大的話，要留意贈與稅免稅額。</p>
-    <div class="exh" aria-hidden="true"><span>給誰、做什麼</span><span>你幾歲給</span><span>對方現在</span><span>金額</span><span></span></div>
-    <div id="gfs"></div>
-    <button class="add" id="gfAdd" type="button">＋ 新增贈與</button>
-    <p class="pen" id="gfOut"></p>
-  </div>
-  <div class="blk">
     <h2>現有資產與存錢方式</h2>
     <p class="hint">退休前，投資帳戶和銀行存款各自用自己的報酬率複利。每月要存的錢照比例分進兩邊。</p>
     <div class="fs">
@@ -195,22 +233,58 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--blue)}
     </div>
   </div>
   <div class="blk">
-    <h2>房子</h2>
-    <p class="hint">自住的房子也是退休資產。可以在某個年紀賣掉換小一點的房子，或用「以房養老」向銀行每月領錢。</p>
+    <h2>退休後</h2>
     <div class="fs">
-      <div class="f"><label for="hx">房子怎麼用</label><div class="iw"><select id="hx"><option value="0">不動用</option><option value="1">賣掉換小房子</option><option value="2">以房養老</option></select></div></div>
-      <div class="f hxo"><label for="hv">房子現在市值</label><div class="iw"><input id="hv" inputmode="numeric"><span class="u">元</span></div></div>
-      <div class="f hxo"><label for="hg">房價每年上漲</label><div class="iw"><input id="hg" inputmode="decimal"><span class="u">% / 年</span></div></div>
-      <div class="f hxo"><label for="ha">幾歲開始</label><div class="iw"><input id="ha" inputmode="numeric"><span class="u">歲</span></div><p class="eg">賣屋那年，或開始撥付的年紀</p></div>
-      <div class="f hx1"><label for="hs">新房子要花原房價的</label><div class="iw"><input id="hs" inputmode="decimal"><span class="u">%</span></div><p class="eg">另外扣 5% 交易成本；0 就是賣掉改租屋</p></div>
-      <div class="f hx2"><label for="hl">可貸成數</label><div class="iw"><input id="hl" inputmode="decimal"><span class="u">%</span></div><p class="eg">多數銀行約 7 成，通常要 60 歲以上</p></div>
-      <div class="f hx2"><label for="ht">撥付年數</label><div class="iw"><input id="ht" inputmode="numeric"><span class="u">年</span></div></div>
-      <div class="f hx2"><label for="hr">貸款年利率</label><div class="iw"><input id="hr" inputmode="decimal"><span class="u">% / 年</span></div></div>
+      <div class="f"><label for="rr">退休後年化報酬率</label><div class="iw"><input id="rr" inputmode="decimal"><span class="u">% / 年</span></div><p class="eg">股債配置的長期平均，例如股六債四</p></div>
+      <div class="f"><label for="inf">通膨率</label><div class="iw"><input id="inf" inputmode="decimal"><span class="u">% / 年</span></div></div>
+      <div class="f"><label for="inc">每月其他收入（今天幣值）</label><div class="iw"><input id="inc" inputmode="numeric"><span class="u">元</span></div><p class="eg">例如租金；勞保勞退、年金保險在進階設定另算</p></div>
+      <div class="f"><label for="ia">其他收入從幾歲開始</label><div class="iw"><input id="ia" inputmode="numeric"><span class="u">歲</span></div></div>
+      <div class="f"><label for="leg">最後想留下的錢（今天幣值）</label><div class="iw"><input id="leg" inputmode="numeric"><span class="u">元</span></div><p class="eg">長照預備金或留給子女，0 就是剛好花完</p></div>
+      <div class="f"><label for="vol">每年報酬波動度</label><div class="iw"><input id="vol" inputmode="decimal"><span class="u">%</span></div><p class="eg">隨機模擬用，股六債四大約 10%</p></div>
+      <div class="f"><label for="ps">隨機模擬目標成功機率</label><div class="iw"><input id="ps" inputmode="decimal"><span class="u">%</span></div><p class="eg">50 到 99</p></div>
+      <div class="f"></div>
+      <div class="f"><label for="c1">壓力測試：退休第 1 年報酬</label><div class="iw"><input id="c1" inputmode="decimal"><span class="u">%</span></div></div>
+      <div class="f"><label for="c2">壓力測試：退休第 2 年報酬</label><div class="iw"><input id="c2" inputmode="decimal"><span class="u">%</span></div><p class="eg">之後幾年自動調高，讓整段平均報酬不變</p></div>
     </div>
-    <p class="pen" id="hsOut"></p>
   </div>
-  <div class="blk">
-    <h2>夫妻兩人</h2>
+  <div class="advh"><h2>進階設定</h2><button class="pick" id="advAll" type="button">全部展開</button></div>
+  <p class="hint">需要的再打開，標題旁邊會顯示目前的設定。沒打開的項目照樣會算進去。</p>
+  <details class="blk adv" id="d-ph">
+    <summary><h2>花費會隨年紀改變</h2><span class="tag" id="tg-ph"></span></summary>
+    <p class="hint">剛退休最有體力，旅遊花最多；年紀越大，一般花費通常越少，醫療反而越多。100% 就是不改變。</p>
+    <div class="fs">
+      <div class="f"><label for="p2a">第二階段從幾歲開始</label><div class="iw"><input id="p2a" inputmode="numeric"><span class="u">歲</span></div></div>
+      <div class="f"><label for="p2">第二階段一般花費</label><div class="iw"><input id="p2" inputmode="decimal"><span class="u">%</span></div><p class="eg">80 就是打八折</p></div>
+      <div class="f"><label for="p3a">第三階段從幾歲開始</label><div class="iw"><input id="p3a" inputmode="numeric"><span class="u">歲</span></div></div>
+      <div class="f"><label for="p3">第三階段一般花費</label><div class="iw"><input id="p3" inputmode="decimal"><span class="u">%</span></div></div>
+      <div class="f"><label for="mi">醫療費用通膨率</label><div class="iw"><input id="mi" inputmode="decimal"><span class="u">% / 年</span></div><p class="eg">只套用在標成「醫療」的項目</p></div>
+    </div>
+  </details>
+  <details class="blk adv" id="d-ex">
+    <summary><h2>人生體驗清單</h2><span class="tag" id="tg-ex"></span></summary>
+    <p class="hint">《Die with Zero》的「時間桶」：有些事只適合在某段年紀做，例如體力好的時候去遠方旅行。列出想做的事、從幾歲做到幾歲、每年大約花多少（今天的物價），會加在那幾年的年初。</p>
+    <div class="exh" aria-hidden="true"><span>體驗</span><span>從幾歲</span><span>到幾歲</span><span>每年花費</span><span></span></div>
+    <div id="exs"></div>
+    <button class="add" id="exAdd" type="button">＋ 新增體驗</button>
+    <div id="bucket"></div>
+  </details>
+  <details class="blk adv" id="d-ev">
+    <summary><h2>一次性大筆收支</h2><span class="tag" id="tg-ev"></span></summary>
+    <p class="hint">例如子女學費、換車、賣房、繼承。用今天的物價填，會自動加上通膨，發生在那一歲的年初。退休前的收支進出銀行存款。</p>
+    <div class="evh" aria-hidden="true"><span>名稱</span><span>幾歲</span><span>金額</span><span></span><span></span></div>
+    <div id="evs"></div>
+    <button class="add" id="evAdd" type="button">＋ 新增收支</button>
+  </details>
+  <details class="blk adv" id="d-gf">
+    <summary><h2>趁早給子女</h2><span class="tag" id="tg-gf"></span></summary>
+    <p class="hint">書裡的建議：與其最後才留遺產，不如在子女 26 到 35 歲、最需要錢的時候給。填你幾歲給、對方現在幾歲和金額（今天的物價），會當成那一歲年初的支出。金額大的話，要留意贈與稅免稅額。</p>
+    <div class="exh" aria-hidden="true"><span>給誰、做什麼</span><span>你幾歲給</span><span>對方現在</span><span>金額</span><span></span></div>
+    <div id="gfs"></div>
+    <button class="add" id="gfAdd" type="button">＋ 新增贈與</button>
+    <p class="pen" id="gfOut"></p>
+  </details>
+  <details class="blk adv" id="d-cp">
+    <summary><h2>夫妻兩人</h2><span class="tag" id="tg-cp"></span></summary>
     <label class="chk"><input type="checkbox" id="cp">和另一半一起算</label>
     <div id="cpF">
       <p class="hint">花費清單和資產填兩個人合計的。「錢要用到幾歲」用你的年齡算，要涵蓋活得比較久的那一位。勞保勞退可以在下面分開估算。</p>
@@ -223,9 +297,9 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--blue)}
       </div>
       <p class="pen" id="cpOut"></p>
     </div>
-  </div>
-  <div class="blk">
-    <h2>勞保與勞退</h2>
+  </details>
+  <details class="blk adv" id="d-pe">
+    <summary><h2>勞保與勞退</h2><span class="tag" id="tg-pe"></span></summary>
     <label class="chk"><input type="checkbox" id="pe">幫我估算勞保年金與勞退月領</label>
     <div id="penF">
       <div class="fs">
@@ -256,17 +330,32 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--blue)}
         <p class="eg" id="laT"></p>
       </div>
     </div>
-  </div>
-  <div class="blk">
-    <h2>年金保險</h2>
+  </details>
+  <details class="blk adv" id="d-an">
+    <summary><h2>年金保險</h2><span class="tag" id="tg-an"></span></summary>
     <p class="hint">已經買的年金險、儲蓄險，填合約上每月領的金額和從幾歲開始領。年繳的請除以 12。領幾年填 0 就是領到最後一年（終身型）。保費如果還在繳，請算進每月存款或花費裡。</p>
     <div class="exh" aria-hidden="true"><span>保單名稱</span><span>從幾歲領</span><span>領幾年</span><span>每月領</span><span></span></div>
     <div id="ans"></div>
     <button class="add" id="anAdd" type="button">＋ 新增保單</button>
     <p class="pen" id="anOut"></p>
-  </div>
-  <div class="blk">
-    <h2>長照</h2>
+  </details>
+  <details class="blk adv" id="d-hs">
+    <summary><h2>房子</h2><span class="tag" id="tg-hs"></span></summary>
+    <p class="hint">自住的房子也是退休資產。可以在某個年紀賣掉換小一點的房子，或用「以房養老」向銀行每月領錢。</p>
+    <div class="fs">
+      <div class="f"><label for="hx">房子怎麼用</label><div class="iw"><select id="hx"><option value="0">不動用</option><option value="1">賣掉換小房子</option><option value="2">以房養老</option></select></div></div>
+      <div class="f hxo"><label for="hv">房子現在市值</label><div class="iw"><input id="hv" inputmode="numeric"><span class="u">元</span></div></div>
+      <div class="f hxo"><label for="hg">房價每年上漲</label><div class="iw"><input id="hg" inputmode="decimal"><span class="u">% / 年</span></div></div>
+      <div class="f hxo"><label for="ha">幾歲開始</label><div class="iw"><input id="ha" inputmode="numeric"><span class="u">歲</span></div><p class="eg">賣屋那年，或開始撥付的年紀</p></div>
+      <div class="f hx1"><label for="hs">新房子要花原房價的</label><div class="iw"><input id="hs" inputmode="decimal"><span class="u">%</span></div><p class="eg">另外扣 5% 交易成本；0 就是賣掉改租屋</p></div>
+      <div class="f hx2"><label for="hl">可貸成數</label><div class="iw"><input id="hl" inputmode="decimal"><span class="u">%</span></div><p class="eg">多數銀行約 7 成，通常要 60 歲以上</p></div>
+      <div class="f hx2"><label for="ht">撥付年數</label><div class="iw"><input id="ht" inputmode="numeric"><span class="u">年</span></div></div>
+      <div class="f hx2"><label for="hr">貸款年利率</label><div class="iw"><input id="hr" inputmode="decimal"><span class="u">% / 年</span></div></div>
+    </div>
+    <p class="pen" id="hsOut"></p>
+  </details>
+  <details class="blk adv" id="d-ct">
+    <summary><h2>長照</h2><span class="tag" id="tg-ct"></span></summary>
     <p class="hint">最後幾年如果需要請看護或住機構，每月會多一筆大支出。用今天的物價填，照醫療通膨上漲。0 年就是不考慮。</p>
     <div class="fs">
       <div class="f"><label for="cy">最後幾年需要長照</label><div class="iw"><input id="cy" inputmode="numeric"><span class="u">年</span></div></div>
@@ -274,9 +363,22 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--blue)}
     </div>
     <label class="chk" style="margin-top:8px"><input type="checkbox" id="ci">把長照費用算進要存的錢</label>
     <p class="pen" id="careOut"></p>
-  </div>
-  <div class="blk">
-    <h2>市場不好時少領一點</h2>
+  </details>
+  <details class="blk adv" id="d-tt">
+    <summary><h2>稅與二代健保</h2><span class="tag" id="tg-tt"></span></summary>
+    <label class="chk"><input type="checkbox" id="tt">把股利、利息要繳的稅和補充保費算進去</label>
+    <div id="ttF">
+      <p class="hint">投資收到的股利和利息，要繳二代健保補充保費（目前 2.11%，單筆 2 萬元以上才扣），收入高的話還有所得稅。這裡用「殖利率 × 稅與保費率」從投資報酬裡扣掉，是概算。</p>
+      <div class="fs">
+        <div class="f"><label for="dy">每年股利與利息殖利率</label><div class="iw"><input id="dy" inputmode="decimal"><span class="u">%</span></div><p class="eg">高股息 ETF 約 4% 到 6%，市值型約 1% 到 2%</p></div>
+        <div class="f"><label for="tx">股利、利息的稅與保費率</label><div class="iw"><input id="tx" inputmode="decimal"><span class="u">%</span></div><p class="eg">只算補充保費就填 2.11</p></div>
+      </div>
+      <p class="eg">所得稅級距 5% 的人，股利可抵減 8.5%（每戶上限 8 萬），通常不用繳稅甚至退稅；級距 12% 以上的人，可以再加上「級距 − 8.5」，例如 20% 級距加 11.5。</p>
+      <p class="pen" id="ttOut"></p>
+    </div>
+  </details>
+  <details class="blk adv" id="d-gd">
+    <summary><h2>市場不好時少領一點</h2><span class="tag" id="tg-gd"></span></summary>
     <label class="chk"><input type="checkbox" id="gd">開啟動態提領（護欄策略）</label>
     <div id="gdF">
       <p class="hint">每年年初，拿資產和「每年都是平均報酬」的預定路線比：低太多就把每月領的錢調低，高太多就調高，調整會一直延續到下次再調整，最低一半、最高 1.5 倍。目標金額照平均報酬算，不受影響；壓力測試和隨機模擬會套用。</p>
@@ -285,23 +387,10 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--blue)}
         <div class="f"><label for="gc">每次調低或調高</label><div class="iw"><input id="gc" inputmode="decimal"><span class="u">%</span></div></div>
       </div>
     </div>
-  </div>
-  <div class="blk">
-    <h2>退休後</h2>
-    <div class="fs">
-      <div class="f"><label for="rr">退休後年化報酬率</label><div class="iw"><input id="rr" inputmode="decimal"><span class="u">% / 年</span></div><p class="eg">股債配置的長期平均，例如股六債四</p></div>
-      <div class="f"><label for="inf">通膨率</label><div class="iw"><input id="inf" inputmode="decimal"><span class="u">% / 年</span></div></div>
-      <div class="f"><label for="inc">每月其他收入（今天幣值）</label><div class="iw"><input id="inc" inputmode="numeric"><span class="u">元</span></div><p class="eg">租金、其他年金；勞保勞退在上面另算</p></div>
-      <div class="f"><label for="ia">其他收入從幾歲開始</label><div class="iw"><input id="ia" inputmode="numeric"><span class="u">歲</span></div></div>
-      <div class="f"><label for="leg">最後想留下的錢（今天幣值）</label><div class="iw"><input id="leg" inputmode="numeric"><span class="u">元</span></div><p class="eg">長照預備金或留給子女，0 就是剛好花完</p></div>
-      <div class="f"><label for="vol">每年報酬波動度</label><div class="iw"><input id="vol" inputmode="decimal"><span class="u">%</span></div><p class="eg">隨機模擬用，股六債四大約 10%</p></div>
-      <div class="f"><label for="ps">隨機模擬目標成功機率</label><div class="iw"><input id="ps" inputmode="decimal"><span class="u">%</span></div><p class="eg">50 到 99</p></div>
-      <div class="f"></div>
-      <div class="f"><label for="c1">壓力測試：退休第 1 年報酬</label><div class="iw"><input id="c1" inputmode="decimal"><span class="u">%</span></div></div>
-      <div class="f"><label for="c2">壓力測試：退休第 2 年報酬</label><div class="iw"><input id="c2" inputmode="decimal"><span class="u">%</span></div><p class="eg">之後幾年自動調高，讓整段平均報酬不變</p></div>
-    </div>
-  </div>
-  <div class="acts"><button class="btn ghost" id="reset" type="button">恢復範例</button><button class="btn ghost" id="zero" type="button">金額全部歸零</button></div>
+  </details>
+  <div class="acts"><button class="btn ghost" id="reset" type="button">恢復範例</button><button class="btn ghost" id="zero" type="button">金額全部歸零</button><button class="btn ghost" id="exp" type="button">下載設定檔</button><button class="btn ghost" id="imp" type="button">載入設定檔</button><input type="file" id="impF" accept=".json,application/json" hidden></div>
+  <p class="msg" id="ioMsg" role="status"></p>
+  <p class="eg">設定只存在這台裝置的瀏覽器裡。換電腦或手機時，先下載設定檔，再到新裝置載入。</p>
 </section>
 </div></main>
 
@@ -315,7 +404,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--blue)}
 .sc p{margin:0;color:var(--mute);font-size:14px}
 .sc b{display:block;font-size:30px;font-weight:800;margin:8px 0 2px;color:var(--c)}
 </style>
-<section class="band seq"><div class="wrap">
+<section class="band seq full"><div class="wrap">
   <h2 id="seqH">平均報酬一樣，股災早來晚來差很多</h2>
   <p class="lede" id="seqL"></p>
   <div class="sc" id="sc"></div>
@@ -331,7 +420,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--blue)}
 .lgd i{display:inline-block;width:18px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .mct{margin:18px 0 0;max-width:62em;font-size:17px}
 </style>
-<section class="band mcs"><div class="wrap">
+<section class="band mcs full"><div class="wrap">
   <h2>報酬隨機跳動 1,000 次，有幾次撐得住</h2>
   <p class="lede" id="mcL"></p>
   <div class="mcg">
@@ -356,7 +445,7 @@ tr.cur .pick{color:var(--ink);text-decoration:none}
 .pick.rm{color:var(--mute);margin-left:12px}
 @media(max-width:600px){.bc{display:none}th,td{padding:6px 4px}table{font-size:13px}}
 </style>
-<section class="band cmp"><div class="wrap">
+<section class="band cmp full"><div class="wrap">
   <h2>早幾年、晚幾年退休，差多少</h2>
   <p class="lede" id="cmpL"></p>
   <div class="scroll"><table>
@@ -365,7 +454,7 @@ tr.cur .pick{color:var(--ink);text-decoration:none}
   </table></div>
 </div></section>
 
-<section class="band scn"><div class="wrap">
+<section class="band scn full"><div class="wrap">
   <h2>情境比較</h2>
   <p class="lede">把目前的設定存起來，改個退休年齡或花費再存一組，就能並排比較。情境存在這台裝置的瀏覽器裡，點「套用」可以載回來繼續改。</p>
   <div class="acts" style="margin:0 0 16px"><div class="iw" style="width:min(280px,100%)"><input id="scnN" placeholder="情境名稱，例如：55 歲退休" style="text-align:left" aria-label="情境名稱"></div><button class="btn" id="scnAdd" type="button">存成情境</button></div>
@@ -383,7 +472,7 @@ tr.cur .pick{color:var(--ink);text-decoration:none}
 .yrs summary::-webkit-details-marker{display:none}
 .yrs table{margin-top:14px}
 </style>
-<section class="band yrs"><div class="wrap">
+<section class="band yrs full"><div class="wrap">
   <details id="yd"><summary><h2>逐年明細</h2></summary>
     <p class="lede" style="margin-top:10px">照平均報酬，每一歲的錢怎麼進出。金額都是當年的幣值。「大筆收支」包含一次性收支、人生體驗、給子女的錢和賣屋。可以下載成 CSV 用 Excel 開啟核對。</p>
     <button class="btn ghost" id="csv" type="button">下載 CSV</button>
@@ -416,7 +505,7 @@ tr.cur .pick{color:var(--ink);text-decoration:none}
   .scn td:last-child,.scn th:last-child{display:none}
 }
 </style>
-<section class="band how"><div class="wrap two">
+<section class="band how full"><div class="wrap two">
   <div><h2>怎麼算的</h2><ol id="steps"></ol></div>
   <div><h2>假設與提醒</h2><ul>
     <li>花費每年隨通膨上漲，醫療項目用醫療通膨率；一般花費到你設定的年齡會打折，醫療不打折。每月月初領出當月生活費，剩下的錢照退休後報酬率繼續成長。</li>
@@ -429,19 +518,19 @@ tr.cur .pick{color:var(--ink);text-decoration:none}
     <li>「每月要存」是月底存入，可以設定每年調高。退休後兩個帳戶合在一起，用退休後報酬率計算。</li>
     <li>年化報酬率是長期平均，實際每年會上下波動。壓力測試只示範一種壞順序；隨機模擬假設每年報酬互不相關，用固定亂數，同樣的輸入每次結果一樣。真實市場可能更糟，例如連跌三年。</li>
     <li>「錢用到 85 歲」代表 85 歲生日那天剛好歸零，或只剩你想留下的錢。想保守，就把歲數多抓幾年，或提高最後留下的金額。</li>
-    <li>沒有計入稅、手續費、海外股息預扣稅與匯率變動。這是試算工具，不是投資建議。</li>
+    <li>股利、利息的稅與二代健保補充保費可以在進階設定概算：用「殖利率 × 稅與保費率」從退休前後的投資報酬裡扣掉。實際稅額看全家所得、扣除額和每筆股利金額，以國稅局與健保署為準。手續費、海外股息預扣稅與匯率變動沒有計入。這是試算工具，不是投資建議。</li>
   </ul></div>
 </div></section>
-<footer class="ft">試算結果僅供參考，不構成投資建議。</footer>
+<footer class="ft">試算結果僅供參考，不構成投資建議。<button class="pick" id="inst" type="button" hidden style="margin-left:12px">把這個試算加到主畫面</button></footer>
 
-<div class="sbar" id="sbar" aria-hidden="true"><span id="sbL"></span><span class="num" id="sbV"></span></div>
+<div class="sbar full" id="sbar" aria-hidden="true"><span id="sbL"></span><span class="num" id="sbV"></span></div>
 
 <script>
 {
 const SAMPLE={a0:40,R:60,L:90,inv:3000000,ir:6,bank:1000000,br:1.5,share:80,sg:2,rr:5,inf:2,mi:4,inc:0,ia:65,leg:1000000,vol:10,ps:90,c1:-25,c2:-10,
  p2a:75,p2:80,p3a:85,p3:70,pe:1,ls:45800,ly:15,la:65,tb:800000,tc:3600,tr:3,
  cp:0,sa:38,sR:60,sf:0,sd:85,sw:70,qs:40000,qy:12,qa:65,qb:600000,qc:2400,
- gd:0,gb:20,gc:10,cy:3,cm:45000,ci:0,hx:0,hv:12000000,hg:1.5,ha:75,hs:60,hl:70,ht:30,hr:2.5,items:[
+ gd:0,gb:20,gc:10,cy:3,cm:45000,ci:0,hx:0,hv:12000000,hg:1.5,ha:75,hs:60,hl:70,ht:30,hr:2.5,tt:1,dy:3,tx:2.11,items:[
  {n:'居住（管理費、水電、網路）',v:6000,p:'m'},{n:'房屋稅、地價稅、修繕',v:30000,p:'y'},
  {n:'三餐與日用品',v:18000,p:'m'},{n:'交通（油錢、停車）',v:3000,p:'m'},
  {n:'車子保養、保險、稅',v:25000,p:'y'},{n:'保險費',v:60000,p:'y'},
@@ -453,8 +542,8 @@ const SAMPLE={a0:40,R:60,L:90,inv:3000000,ir:6,bank:1000000,br:1.5,share:80,sg:2
 const KEY='dwz-seq-v1',SKEY='dwz-scn-v1';
 const MONEY=['inv','bank','inc','leg','ls','tb','tc','qs','qb','qc','cm','hv'];
 const PCT=['ir','br','share','sg','rr','inf','mi','ia','vol','ps','c1','c2','p2a','p2','p3a','p3','ly','la','tr',
-  'sa','sR','sd','sw','qy','qa','gb','gc','cy','hg','ha','hs','hl','ht','hr'];
-const CHK=['pe','cp','gd','ci'],SEL=['sf','hx'];
+  'sa','sR','sd','sw','qy','qa','gb','gc','cy','hg','ha','hs','hl','ht','hr','dy','tx'];
+const CHK=['pe','cp','gd','ci','tt'],SEL=['sf','hx'];
 const NUMS=['a0','R','L',...CHK,...SEL,...MONEY,...PCT];
 const $=id=>document.getElementById(id);
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -474,7 +563,7 @@ function norm(d){
     gf:(Array.isArray(d.gf)?d.gf:[]).filter(e=>e&&typeof e==='object').map(e=>({n:String(e.n??''),a:Math.round(+e.a||0),v:Math.max(0,+e.v||0),k:Math.round(+e.k||0)})),
     an:(Array.isArray(d.an)?d.an:[]).filter(e=>e&&typeof e==='object').map(e=>({n:String(e.n??''),a:Math.round(+e.a||0),y:Math.max(0,Math.round(+e.y||0)),v:Math.max(0,+e.v||0)}))};
   // fields missing from older saves get neutral values, so old results don't change (勞保 was already counted in inc)
-  const OLD={pe:0,leg:0,sg:0,p2:100,p3:100,cp:0,gd:0,ci:0,hx:0};
+  const OLD={pe:0,leg:0,sg:0,p2:100,p3:100,cp:0,gd:0,ci:0,hx:0,tt:0};
   for(const k of NUMS)o[k]=k in d?d[k]:k in OLD?OLD[k]:SAMPLE[k];
   if(!NUMS.every(k=>typeof o[k]==='number'&&isFinite(o[k])))return null;
   o.a0=Math.round(o.a0);o.R=Math.max(o.a0,Math.round(o.R));o.L=Math.max(o.R+1,Math.round(o.L));
@@ -489,6 +578,8 @@ const dec=t=>{const s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));return JSON.pa
 const fromHash=(()=>{const m=location.hash.match(/^#s=([\w-]+)/);if(!m)return null;try{return norm(dec(m[1]))}catch(e){return null}})();
 const mon=it=>it.p==='y'?it.v/12:it.v;
 const monthly=s=>s.items.reduce((t,it)=>t+mon(it),0);
+// first visit: nothing saved yet and no share link, so the page opens in quick mode
+const firstVisit=!fromHash&&(()=>{try{return localStorage.getItem(KEY)===null}catch(e){return false}})();
 let st=fromHash||load()||clone(SAMPLE),cur=null,mcR=null;
 if(fromHash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 
@@ -536,7 +627,12 @@ function house(s,R){
     const it=loan*im,ded=Math.min(it,c/3);c-=ded;loan+=it-ded;cash[a]=(cash[a]||0)+c/12}
   return {...H0,st:st0,cash,gross,c1:cash[st0]||0,loan,v0,val:s.hv*gh**(L-a0)};
 }
+// tax and 二代健保 on dividends/interest: an annual drag (in % points) taken off the investment returns ir and rr
+const drag=s=>s.tt?Math.max(0,s.dy)*Math.max(0,s.tx)/100:0;
+const eff=s=>{const d=drag(s);return d>0?{...s,ir:s.ir-d,rr:s.rr-d}:s};
+const fpct=v=>String(+(+v).toFixed(2));
 function calc(s,R){
+  s=eff(s);
   const a0=s.a0,L=s.L,gi=1+s.inf/100,gh=1+s.mi/100;
   const M=monthly(s),Mh=s.items.reduce((t,it)=>t+(it.h?mon(it):0),0),Mg=M-Mh;
   const P=pension(s,R),Q=pension2(s),H=house(s,R),N={},E={};
@@ -586,7 +682,7 @@ function calc(s,R){
   const avg=sim('avg',true),early=sim('early',false,avg.pts),late=sim('late',false,avg.pts),care=sim('avg',false,null,'netC');
   const nets=[],evR=[];for(let a=R;a<L;a++){nets.push(N[a].net);evR.push(ev(a))}
   const pmtOf=t=>n>0&&fac>0?Math.max(0,(t-fv+evPre)/fac):0;
-  return {R,M,Mh,T,Tc,T0,fv,gap,pmt,pmtC:pmtOf(Tc),n,fac,evPre,spend,pre,start,avg,early,late,care,legN,P,Q,H,rows,nets,evR,sg:s.sg,
+  return {R,M,Mh,T,Tc,T0,fv,gap,pmt,pmtC:pmtOf(Tc),n,fac,evPre,spend,pre,start,avg,early,late,care,legN,P,Q,H,rows,nets,evR,sg:s.sg,rrE:s.rr,irE:s.ir,
     gdp,g0:1+rm,mR:N[R].sp,today:T/gi**(R-a0),wr:start>0?N[R].net*12/start:0};
 }
 // guardrail step: spending factor f moves by dn/up when the balance leaves the band around plan p; kept within 50%–150%
@@ -613,7 +709,7 @@ function mcRate(r,Y,G,S,bands){let ok=0;const q=r.gdp;let plan=null;
 const mcOK=(s,r)=>s.L-s.R>=1&&r.M>0;
 function mc(s,r){
   if(!mcOK(s,r))return null;
-  const Y=s.L-s.R,G=draws(s,Y),bands=Array.from({length:Y},()=>new Float64Array(NS));
+  const Y=s.L-s.R,G=draws(eff(s),Y),bands=Array.from({length:Y},()=>new Float64Array(NS));
   const p=mcRate(r,Y,G,r.start,bands),tg=Math.min(.99,Math.max(.5,s.ps/100));
   let lo=0,hi=Math.max(1,r.start,r.T),k=0;
   while(mcRate(r,Y,G,hi)<tg&&k++<30){lo=hi;hi*=2}
@@ -623,7 +719,7 @@ function mc(s,r){
   return {p,need:hi,pmt,pc,tg};
 }
 const pC=new Map();
-function probOf(s,r){const k=JSON.stringify(s);if(!pC.has(k))pC.set(k,mcOK(s,r)?mcRate(r,s.L-s.R,draws(s,s.L-s.R),r.start):null);return pC.get(k)}
+function probOf(s,r){const k=JSON.stringify(s);if(!pC.has(k))pC.set(k,mcOK(s,r)?mcRate(r,s.L-s.R,draws(eff(s),s.L-s.R),r.start):null);return pC.get(k)}
 
 function renderItems(){
   $('items').innerHTML=st.items.map((it,i)=>`<div class="row"><input class="nm" data-i="${i}" value="${esc(it.n)}" aria-label="項目名稱"><input class="amt" data-i="${i}" inputmode="numeric" placeholder="0" value="${it.v?fmt(it.v):''}" aria-label="${esc(it.n)} 金額"><button class="per" type="button" data-i="${i}" aria-label="切換每月或每年">${it.p==='y'?'每年':'每月'}</button><button class="per med${it.h?' y':''}" type="button" data-i="${i}" aria-pressed="${it.h}" aria-label="${esc(it.n)} 是醫療費用">醫療</button><button class="del" type="button" data-i="${i}" aria-label="刪除 ${esc(it.n)}">×</button></div>`).join('');
@@ -644,7 +740,7 @@ function renderList(key){const c=LS[key];
 function fillFields(){for(const k of PCT)$(k).value=String(st[k]);for(const k of MONEY)$(k).value=st[k]?fmt(st[k]):'';
   for(const k of CHK)$(k).checked=!!st[k];for(const k of SEL)$(k).value=String(st[k])}
 function vis(){
-  $('penF').hidden=!st.pe;$('cpF').hidden=!st.cp;$('penQ').hidden=!(st.pe&&st.cp);$('gdF').hidden=!st.gd;
+  $('penF').hidden=!st.pe;$('cpF').hidden=!st.cp;$('penQ').hidden=!(st.pe&&st.cp);$('gdF').hidden=!st.gd;$('ttF').hidden=!st.tt;
   document.querySelectorAll('.hxo').forEach(e=>e.hidden=!st.hx);
   document.querySelectorAll('.hx1').forEach(e=>e.hidden=st.hx!==1);
   document.querySelectorAll('.hx2').forEach(e=>e.hidden=st.hx!==2);
@@ -672,7 +768,7 @@ function render(){
   else if(r.gap<0)note.textContent=`現有的資產已經夠用，到 ${st.L} 歲還會剩下 ${wan(r.avg.left)}。`;
   else note.textContent=`退休後總共要領出 ${wan(r.spend+r.legN)}${st.leg>0?'（含最後留下的錢）':''}，其中 ${wan(Math.max(0,r.spend+r.legN-r.T))} 是錢放著繼續賺來的。`;
   vis();metro();draw();renderSeq();renderCmp();renderSteps();renderPen();renderLa();renderYears();renderScn();
-  renderBuckets();renderGifts();renderHouse();renderCouple();renderCare();renderAnn();
+  renderBuckets();renderGifts();renderHouse();renderCouple();renderCare();renderAnn();renderTax();renderTags();
   $('sbL').textContent=lead;$('sbV').textContent=wan(r.T);
   save();schedMC();
 }
@@ -749,7 +845,7 @@ function renderSeq(){
   const r=cur,Y=st.L-st.R;
   if(Y<4||r.M<=0){$('seqL').textContent='退休後要生活至少 4 年，才能比較股災早來和晚來。';$('sc').innerHTML='';return}
   const x=r.early.rs[2];
-  $('seqL').textContent=`三種情境都從 ${st.R} 歲的 ${wan(r.start)} 開始，${Y} 年的平均年化報酬都是 ${st.rr}%、每年領的錢也一樣。差別只在壞年份出現的時間：第一年 ${st.c1}%、第二年 ${st.c2}%，其餘年份每年 ${(x*100).toFixed(1)}%。退休初期資產最多，又同時在提領，這時候跌最傷，這就是「報酬順序風險」。${st.gd?`已開啟動態提領：資產比預定路線低 ${st.gb}% 以上，每月領的錢就調低 ${st.gc}%，所以股災情境撐得比較久。`:''}`;
+  $('seqL').textContent=`三種情境都從 ${st.R} 歲的 ${wan(r.start)} 開始，${Y} 年的平均年化報酬都是 ${fpct(r.rrE)}%${st.tt?"（扣稅後）":""}、每年領的錢也一樣。差別只在壞年份出現的時間：第一年 ${st.c1}%、第二年 ${st.c2}%，其餘年份每年 ${(x*100).toFixed(1)}%。退休初期資產最多，又同時在提領，這時候跌最傷，這就是「報酬順序風險」。${st.gd?`已開啟動態提領：資產比預定路線低 ${st.gb}% 以上，每月領的錢就調低 ${st.gc}%，所以股災情境撐得比較久。`:''}`;
   const card=(t,c,o,desc)=>`<div style="--c:${c}"><h3>${t}</h3><b class="num">${o.out!==null?o.out+' 歲用完':st.L+' 歲剩 '+wan(Math.max(0,o.left))}</b><p>${desc}</p></div>`;
   $('sc').innerHTML=card('每年都是平均報酬','var(--blue)',r.avg,'最理想的假設，計算機的目標金額就是照這條算的。')+card('退休頭兩年遇到股災','var(--red)',r.early,'剛退休就跌，賣在低點換生活費，之後的反彈也補不回來。')+card('最後兩年才遇到股災','var(--mute)',r.late,'前面一路順，錢早就花掉大半，最後的下跌影響很小。');
   $('seqH').textContent=r.early.out!==null?`股災若在退休第一年來，錢會提早 ${st.L-r.early.out} 年用完`:'平均報酬一樣，股災早來晚來差很多';
@@ -765,7 +861,7 @@ function renderMC(){
   $('mcP').textContent=pct+'%';$('mcP').style.color=m.p>=.85?'var(--green)':m.p<.6?'var(--red)':'var(--ink)';
   $('fS').innerHTML=`${pct}%<small>目標 ${Math.round(m.tg*100)}%</small>`;
   $('mcK').textContent=`照 ${wan(r.start)} 退休，錢撐到 ${st.L} 歲${st.leg>0?'、還留下 '+wan(st.leg):''}的機率`;
-  $('mcL').textContent=`真實市場每年報酬會上下跳動。這裡用長期平均 ${st.rr}%、波動度 ${st.vol}%，隨機產生 1,000 種報酬順序，每種都照同樣的花費提領，看有幾種撐得到最後。`;
+  $('mcL').textContent=`真實市場每年報酬會上下跳動。這裡用長期平均 ${fpct(cur.rrE)}%${st.tt?"（扣稅後）":""}、波動度 ${st.vol}%，隨機產生 1,000 種報酬順序，每種都照同樣的花費提領，看有幾種撐得到最後。`;
   let t=m.p<.6&&r.gap>0?'計算機的目標金額是照「每年都是平均報酬」算的，剛好花完的規劃，本來就有大約一半的機會不夠用。':'';
   t+=m.need>r.start?`想把機率提高到 ${Math.round(m.tg*100)}%，退休時要有 ${wan(m.need)}，比現在的規劃多 ${wan(m.need-r.start)}${r.n>0?`，從現在起每月要存 ${yuan(m.pmt)}${st.sg>0?`、之後每年多 ${st.sg}%`:''}`:''}。`:`現在的規劃已經達到 ${Math.round(m.tg*100)}% 的目標。`;
   t+=st.gd?`已開啟動態提領，上面的機率已經算進「資產偏低時每月少領 ${st.gc}%」。`:'也可以晚幾年退休、降低花費，或在設定裡開啟「市場不好時少領一點」，看機率提高多少。';
@@ -859,6 +955,33 @@ function renderAnn(){
   o.innerHTML=t.map(x=>`<span>${esc(x)}</span>`).join('');
 }
 
+function renderTax(){
+  const o=$('ttOut'),d=drag(st);
+  if(!st.tt){o.textContent='';return}
+  const T0=calc({...st,tt:0},st.R).T;
+  o.textContent=d>0?`每年少賺約 ${fpct(d)}%：退休前投資報酬從 ${st.ir}% 變成 ${fpct(cur.irE)}%，退休後從 ${st.rr}% 變成 ${fpct(cur.rrE)}%。退休時要多存約 ${wan(Math.max(0,cur.T-T0))}。`:'殖利率或稅率是 0，不影響結果。';
+}
+
+// collapsed advanced sections show a short summary next to the title
+function renderTags(){
+  const T=(k,t,on)=>{const e=$('tg-'+k);e.textContent=t;e.classList.toggle('on',!!on)};
+  const pos=a=>a.filter(x=>x.v>0),sum=a=>a.reduce((t,x)=>t+x.v,0);
+  const ph=st.p2!==100||st.p3!==100,ex=pos(st.ex),ev=pos(st.ev),gf=pos(st.gf),an=pos(st.an),cy=Math.round(st.cy);
+  T('ph',ph?`${st.p2a} 歲起 ${st.p2}%、${st.p3a} 歲起 ${st.p3}%`:'不調整',ph);
+  T('ex',ex.length?`${ex.length} 項`:'未填',ex.length);
+  T('ev',ev.length?`${ev.length} 筆`:'未填',ev.length);
+  T('gf',gf.length?`${gf.length} 筆，共 ${wan(sum(gf))}`:'未填',gf.length);
+  T('cp',st.cp?`另一半 ${st.sa} 歲`:'未開啟',st.cp);
+  T('pe',st.pe?(cur.P.lb>0?`勞保每月約 ${wan(cur.P.lb)}`:'已開啟'):'未開啟',st.pe);
+  T('an',an.length?`${an.length} 張，每月共 ${wan(sum(an))}`:'未填',an.length);
+  T('hs',['不動用','賣掉換小房子','以房養老'][st.hx],st.hx);
+  T('ct',cy>0&&st.cm>0?`最後 ${cy} 年，每月 ${wan(st.cm)}${st.ci?'，算進目標':''}`:'不考慮',cy>0&&st.cm>0);
+  T('tt',st.tt?`報酬每年少 ${fpct(drag(st))}%`:'未開啟',st.tt);
+  T('gd',st.gd?`偏離 ${st.gb}% 就調整 ${st.gc}%`:'未開啟',st.gd);
+}
+$('advAll').addEventListener('click',()=>{const ds=[...document.querySelectorAll('details.adv')],open=!ds.every(d=>d.open);
+  ds.forEach(d=>d.open=open);$('advAll').textContent=open?'全部收合':'全部展開'});
+
 function renderCouple(){
   const o=$('cpOut');if(!st.cp){o.textContent='';return}
   const d=st.a0-st.sa,who=st.sf?'你':'另一半';
@@ -899,8 +1022,8 @@ function renderSteps(){
     st.cp&&st.sd>=st.a0&&st.sd<st.L?`${st.sd} 歲起剩一個人，花費變成 ${st.sw}%。`:'',
     st.ci&&cy>0&&st.cm>0?`最後 ${cy} 年每月另外加 ${yuan(st.cm)} 長照費（今天幣值，照醫療通膨上漲）。`:'',
     `${st.R} 到 ${st.L} 歲共 ${yrs*12} 個月${inc.length?`，扣掉${inc.join('、')}`:''}${evs?`，加上退休後的大筆收支（一次性收支、人生體驗、給子女的錢${st.hx===1?'、賣屋':''}）`:''}，總共要領出 ${wan(r.spend)}。`,
-    `還沒花掉的錢以每年 ${st.rr}% 成長${st.leg>0?`，最後還要留下 ${wan(r.legN)}（約今天的 ${wan(st.leg)}）`:''}，所以 ${st.R} 歲那天要有 ${wan(r.T)}。`,
-    y>0?`現有投資 ${wan(st.inv)}（年化 ${st.ir}%）加存款 ${wan(st.bank)}（年利率 ${st.br}%），放到 ${st.R} 歲變成 ${wan(r.fv)}${Math.abs(r.evPre)>1?`，退休前的大筆收支合計${r.evPre>0?'扣掉':'加上'} ${wan(Math.abs(r.evPre))}（換算成 ${st.R} 歲的幣值）`:''}。${r.gap>0?`還差 ${wan(r.gap)}，每月存 ${yuan(r.pmt)}${st.sg>0?`、之後每年多存 ${st.sg}%`:''}、其中 ${st.share}% 放投資，就能補上。`:'已經超過需要的金額。'}`:`現有資產共 ${wan(st.inv+st.bank)}，${r.gap>0?`還差 ${wan(r.gap)}。`:'已經足夠。'}`,
+    `還沒花掉的錢以每年 ${fpct(r.rrE)}% 成長${st.tt?`（${st.rr}% 扣掉股利利息的稅與補充保費）`:""}${st.leg>0?`，最後還要留下 ${wan(r.legN)}（約今天的 ${wan(st.leg)}）`:''}，所以 ${st.R} 歲那天要有 ${wan(r.T)}。`,
+    y>0?`現有投資 ${wan(st.inv)}（年化 ${fpct(r.irE)}%${st.tt?"，已扣稅":""}）加存款 ${wan(st.bank)}（年利率 ${st.br}%），放到 ${st.R} 歲變成 ${wan(r.fv)}${Math.abs(r.evPre)>1?`，退休前的大筆收支合計${r.evPre>0?'扣掉':'加上'} ${wan(Math.abs(r.evPre))}（換算成 ${st.R} 歲的幣值）`:''}。${r.gap>0?`還差 ${wan(r.gap)}，每月存 ${yuan(r.pmt)}${st.sg>0?`、之後每年多存 ${st.sg}%`:''}、其中 ${st.share}% 放投資，就能補上。`:'已經超過需要的金額。'}`:`現有資產共 ${wan(st.inv+st.bank)}，${r.gap>0?`還差 ${wan(r.gap)}。`:'已經足夠。'}`,
     `第一年提領率是 ${(r.wr*100).toFixed(1)}%。${r.wr>.045?'高於常見的 4% 左右，對報酬順序風險比較敏感，可以看上面的壓力測試和隨機模擬。':'在常見的 4% 左右以內，相對保守。'}`,
     st.gd?`開啟了動態提領：目標金額照平均報酬算，不會觸發調整；壓力測試和隨機模擬裡，年初資產比預定路線低 ${st.gb}% 以上，每月領的錢調低 ${st.gc}%，高 ${st.gb}% 以上就調高 ${st.gc}%，調整會延續到下一次，範圍在一半到 1.5 倍之間。`:''
   ].filter(Boolean);
@@ -984,14 +1107,83 @@ $('copy').addEventListener('click',()=>{const r=cur;
     ...(st.hx===2&&r.H.st<st.L?[`以房養老：${r.H.st} 歲起每月撥付 ${yuan(r.H.gross)}，第一年實拿約 ${yuan(r.H.c1)}`]:[]),
     ...(st.cy>0&&st.cm>0?[`長照：最後 ${Math.round(st.cy)} 年每月 ${yuan(st.cm)}（今天幣值），${st.ci?'已算進要存的錢':r.care.out!==null?`沒算進要存的錢，真的發生會在 ${r.care.out} 歲用完`:'沒算進要存的錢，真的發生也撐得住'}`]:[]),
     ...(st.gd?[`動態提領：資產偏離預定路線 ${st.gb}% 以上時，每月領的錢調低或調高 ${st.gc}%`]:[]),
-    `假設：退休前投資 ${st.ir}%、退休後 ${st.rr}%、通膨 ${st.inf}%、醫療通膨 ${st.mi}%`].join('\n');
+    ...(st.tt?[`股利利息的稅與補充保費：殖利率 ${st.dy}% × ${st.tx}%，報酬每年少 ${fpct(drag(st))}%`]:[]),
+    `假設：退休前投資 ${st.ir}%、退休後 ${st.rr}%${st.tt?'（扣稅前）':''}、通膨 ${st.inf}%、醫療通膨 ${st.mi}%`].join('\n');
   tell('已複製','這裡無法自動複製')(t)});
 $('print').addEventListener('click',()=>window.print());
 addEventListener('beforeprint',()=>{$('yd').open=true});
 $('shareBtn').addEventListener('click',()=>{const u=location.href.split('#')[0]+'#s='+enc(st),box=$('shareU');box.value=u;box.hidden=false;box.select();tell('分享連結已複製','請手動複製下方連結')(u)});
 const io=new IntersectionObserver(es=>{for(const e of es)$('sbar').classList.toggle('on',!e.isIntersecting&&e.boundingClientRect.top<0)});
 io.observe($('rBig'));
+
+// color theme: auto (follows the system) → light → dark; the <head> script applies the saved choice before first paint
+const THM=['auto','light','dark'],THL={auto:'自動',light:'淺色',dark:'深色'};
+let thm=(()=>{try{const t=localStorage.getItem('dwz-theme');return THM.includes(t)?t:'auto'}catch(e){return 'auto'}})();
+function applyThm(){const r=document.documentElement;if(thm==='auto')delete r.dataset.theme;else r.dataset.theme=thm;
+  $('thm').textContent='配色：'+THL[thm];try{localStorage.setItem('dwz-theme',thm)}catch(e){}}
+$('thm').addEventListener('click',()=>{thm=THM[(THM.indexOf(thm)+1)%THM.length];applyThm()});
+applyThm();
+
+// quick mode: 4 answers on top of common assumptions; kept apart from the full settings in st
+const QK='dwz-quick',MK='dwz-mode';
+let q=(()=>{try{const o=JSON.parse(localStorage.getItem(QK));if(o&&['a0','R','m','v'].every(k=>typeof o[k]==='number'&&isFinite(o[k])))return o}catch(e){}
+  return {a0:SAMPLE.a0,R:SAMPLE.R,m:Math.round(monthly(SAMPLE)/1000)*1000,v:SAMPLE.inv+SAMPLE.bank}})();
+function quickState(){
+  const a0=Math.min(80,Math.max(18,Math.round(q.a0))),R=Math.min(99,Math.max(a0,Math.round(q.R)));
+  return norm({...clone(SAMPLE),a0,R,L:Math.max(90,R+1),items:[{n:'每月生活費',v:Math.max(0,q.m),p:'m',h:false}],ev:[],ex:[],gf:[],an:[],
+    inv:Math.max(0,q.v),bank:0,share:100,sg:0,inc:0,leg:0,p2:100,p3:100,pe:0,cp:0,hx:0,cy:0,ci:0,gd:0,tt:0});
+}
+const QF={qa0:'a0',qR:'R',qm:'m',qv:'v'},QM=['qm','qv'];
+const qShow=id=>QM.includes(id)?(q[QF[id]]?fmt(q[QF[id]]):''):String(q[QF[id]]);
+function renderQuick(){
+  const s=quickState(),r=calc(s,s.R),now=s.R===s.a0;
+  $('qLead').textContent=now?'現在就退休，手上要有':`${s.R} 歲退休時，要存到`;
+  const w=wan(r.T),cut=w.lastIndexOf(' ');$('qBig').innerHTML=esc(w.slice(0,cut))+'<small>'+esc(w.slice(cut+1))+'</small>';
+  $('qSub').textContent=r.M<=0?'先填每月花多少':now?yuan(r.T):`${yuan(r.T)}，約等於今天的 ${wan(r.today)}`;
+  $('qP').textContent=pmtText(r);
+  $('qW').innerHTML=`${(r.wr*100).toFixed(1)}%<small>${r.wr>.045?'偏高':'在 4% 左右以內'}</small>`;
+  $('qE').textContent=s.L-s.R<4?'—':r.early.out!==null?`${r.early.out} 歲用完`:'撐得住';
+  $('qF').textContent=wan(r.fv);
+  $('qNote').textContent=r.M<=0?'':r.gap<=0?`現有的錢已經夠了，到 ${s.L} 歲還會剩下 ${wan(r.avg.left)}。`:r.n===0?`現在就退休還差 ${wan(r.gap)}。`:`接下來 ${s.R-s.a0} 年，每月存 ${yuan(r.pmt)}放進投資，就能在 ${s.R} 歲退休，用到 ${s.L} 歲剛好花完。`;
+  $('qAs').textContent=`其他先用常見的假設：錢用到 ${s.L} 歲，存的錢全部放投資，退休前年報酬 ${s.ir}%、退休後 ${s.rr}%，通膨 ${s.inf}%。沒有算勞保勞退、年金險、房子和大筆支出，這些到「完整設定」再加。`;
+}
+for(const id in QF){const el=$(id);el.value=qShow(id);
+  el.addEventListener('input',()=>{q[QF[id]]=pn(el.value);try{localStorage.setItem(QK,JSON.stringify(q))}catch(e){}renderQuick()});
+  el.addEventListener('blur',()=>{el.value=qShow(id)})}
+function setMode(m){const qm=m==='quick';document.body.classList.toggle('quick',qm);
+  $('mQ').setAttribute('aria-pressed',qm);$('mF').setAttribute('aria-pressed',!qm);
+  try{localStorage.setItem(MK,m)}catch(e){}
+  if(qm)renderQuick()}
+$('mQ').addEventListener('click',()=>setMode('quick'));
+$('mF').addEventListener('click',()=>setMode('full'));
+$('qGo').addEventListener('click',()=>{
+  if(JSON.stringify(norm(st))!==JSON.stringify(norm(SAMPLE))&&!confirm('會用這 4 個數字取代你在「完整設定」填過的內容。確定嗎？'))return;
+  st=quickState();fillAll();setMode('full');$('res').scrollIntoView({block:'start',behavior:'smooth'})});
+
+// settings file: move everything (and saved scenarios) to another device
+$('exp').addEventListener('click',()=>{
+  const d=new Date(),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'dwz',ver:1,state:st,scenarios:scn},null,1)],{type:'application/json'}));
+  a.download=`退休試算設定_${day}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  $('ioMsg').textContent=`已下載設定檔${scn.length?`（含 ${scn.length} 個情境）`:''}`});
+$('imp').addEventListener('click',()=>$('impF').click());
+$('impF').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text()),s=norm(d&&d.state?d.state:d);if(!s)throw new Error('bad');
+    const have=new Set(scn.map(o=>o.n+JSON.stringify(o.s)));
+    const add=(Array.isArray(d.scenarios)?d.scenarios:[]).map(o=>o&&{n:String(o.n||'情境'),s:norm(o.s)}).filter(o=>o&&o.s&&!have.has(o.n+JSON.stringify(o.s)));
+    st=s;if(add.length){scn.push(...add);saveScn()}
+    fillAll();setMode('full');$('ioMsg').textContent=`已載入設定檔${add.length?`，新增 ${add.length} 個情境`:''}`;
+  }catch(err){$('ioMsg').textContent='這個檔案無法讀取，請選擇從這裡下載的設定檔（.json）'}});
+
+// offline use and "add to home screen" (only when served over https, not from a local file)
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+let dp=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').hidden=false});
+$('inst').addEventListener('click',async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;$('inst').hidden=true});
+
 fillAll();
+setMode(fromHash?'full':(()=>{try{const m=localStorage.getItem(MK);if(m==='quick'||m==='full')return m}catch(e){}return firstVisit?'quick':'full'})());
 if(fromHash)$('copied').textContent='已載入分享連結的設定';
 }
 </script>
