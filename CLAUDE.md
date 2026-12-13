@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A "Die with Zero" retirement calculator: a single self-contained HTML page, `Die with Zero 退休試算.html`. It has no build step, package manager, tests or linter. To run it, open the file in a browser. The only external dependency is Google Fonts (Figtree, Noto Sans TC).
 
+**Publishing:** the repo is `btolonq222-code/retire` on GitHub. Every push to `main` runs `.github/workflows/pages.yml`, which copies the page to `index.html` and deploys it to https://btolonq222-code.github.io/retire/. Keep the source file name in sync with that workflow. If `gh` is not on PATH, it is at `C:\Program Files\GitHub CLI\gh.exe`.
+
 All user-facing text is in Traditional Chinese (Taiwan, `zh-Hant`), and amounts are in NT$ (元). Numbers are formatted with `fmt()` (`toLocaleString('zh-TW')`) and shown in 萬/億 units by `wan()`. New copy should match this language and tone.
 
 ## Structure of the file
